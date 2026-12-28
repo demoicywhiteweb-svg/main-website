@@ -29,7 +29,19 @@
   'https://connect.facebook.net/en_US/fbevents.js');
   fbq('init', '1623745602789208');
   fbq('track', 'PageView');
-  fbq('track', 'InitiateCheckout', {content_name: 'Direct Book Link (/book)'});
+  // One InitiateCheckout per booking click, labelled by whichever button sent
+  // them here. Buttons no longer fire their own, so nothing double-counts.
+  (function () {
+    var sources = {
+      nav:   'Schedule a Mobile Whitening (Nav)',
+      hero:  'Free In-Person Consultation',
+      paste: 'Schedule a Mobile Whitening (Purple Paste)'
+    };
+    var src = new URLSearchParams(window.location.search).get('src');
+    fbq('track', 'InitiateCheckout', {
+      content_name: sources[src] || 'Direct Book Link (/book)'
+    });
+  })();
 </script>
 <noscript>
   <img height="1" width="1" style="display:none"
